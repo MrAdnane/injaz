@@ -1,0 +1,20 @@
+# INJAZ backend — files that must NOT go into the Docker image.
+# (vendor/ is installed fresh in the build stage; .env holds secrets.)
+.git
+.github
+vendor
+node_modules
+.env
+.env.*
+!.env.example
+database/database.sqlite
+database/*.sqlite
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+tests
+.phpunit.result.cache
+.idea
+.vscode
+.DS_Store

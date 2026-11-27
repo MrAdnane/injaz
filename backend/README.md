@@ -62,6 +62,49 @@ DB_PASSWORD=your-secure-password
 Then `php artisan migrate`. All migrations use MySQL-compatible schema
 (no SQLite-only or Postgres-only SQL).
 
+## Deploy (Docker — SnapDeploy or Railway)
+
+`Dockerfile` (PHP 8.3 + Apache, multi-stage) and `.dockerignore` live in
+this folder; the full step-by-step is in `../README.md` under "Deploy".
+Short version:
+
+1. Create the MySQL service first and note its host/port/database/user/password.
+2. Create the container/service from this repo, Dockerfile path
+   `backend/Dockerfile`. Do not bake secrets into the image — everything
+   comes from the host's env vars.
+3. Set the backend env vars (production values, placeholders shown):
+
+   ```env
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_KEY=base64:PASTE_YOUR_GENERATED_KEY_HERE
+   APP_URL=https://<your-api-domain>
+   DB_CONNECTION=mysql
+   DB_HOST=<mysql-host>
+   DB_PORT=3306
+   DB_DATABASE=injaz
+   DB_USERNAME=<mysql-user>
+   DB_PASSWORD=<strong-generated-mysql-password>
+   FRONTEND_URL=https://<your-frontend-domain>
+   SANCTUM_STATEFUL_DOMAINS=<your-frontend-domain-without-https://>
+   ```
+
+   Generate `APP_KEY` locally with `php artisan key:generate --show` —
+   never reuse the local dev key.
+4. The container entrypoint (`docker-entrypoint.sh`) waits for MySQL,
+   runs `php artisan migrate --force`, caches config/routes/views, then
+   starts Apache on `$PORT` (or 80). Migrations never run at build time.
+5. Verify: `https://<your-api-domain>/api/health` must return
+   `{"status":"ok"}`.
+6. **CORS gotcha:** `FRONTEND_URL` must be the real Vercel frontend domain
+   or the frontend gets "Failed to fetch" on every API call. Set it after
+   the frontend is deployed, then redeploy/restart the backend.
+
+Docker is not installed on the build VM, so the image was verified by
+careful review only — no `docker build` was run here. Before relying on it,
+run `docker build -t injaz-api .` from this folder on a machine with Docker
+and check the build succeeds.
+
 ## API endpoints
 
 Auth — `POST /api/register`, `POST /api/login`, `POST /api/logout`,

@@ -16,7 +16,8 @@ Adnane Mouloudi's portfolio.
   (SQLite for local dev — see below)
 - **Default language:** Arabic, RTL. English (LTR) is a setting.
 - **Default theme:** Dark. Light mode is a setting.
-- **Status:** v1.0.0 — local test build. **Not deployed yet, no live demo link.**
+- **Status:** v1.0.0 — deploy-ready (Dockerfile + `vercel.json` added).
+  **Not deployed yet, no live demo link.**
 
 > **Stack decision (made before building):** the frontend is **Laravel API + React**,
 > not Blade/Livewire. React fits the interactive timer and charts better, and it
@@ -88,7 +89,104 @@ and what was **not** tested.
 
 ---
 
-## Switch to MySQL (when deploying, not for local test)
+## Deploy
+
+Deploy in this order — backend first, then frontend, then point the backend
+at the frontend. Nothing here was deployed yet; these are the exact steps.
+
+### A. Backend API — SnapDeploy (or Railway, same Dockerfile)
+
+The backend ships with `backend/Dockerfile` (PHP 8.3 + Apache, multi-stage)
+and `backend/.dockerignore`. The image is host-agnostic: it reads `$PORT`,
+waits for MySQL, runs `php artisan migrate --force` at container start
+(never at build time), caches config/routes/views, then serves the API.
+
+1. **Create the MySQL service/container first** (SnapDeploy: add a MySQL
+   container, or Railway: add a MySQL service). Note its host, port,
+   database, username, and password. Use a strong, generated password —
+   never the simple keyboard-pattern password from local dev.
+2. **Create the Laravel container from this repo** — SnapDeploy: new
+   container → connect GitHub repo `MrAdnane/injaz` → Dockerfile path
+   `backend/Dockerfile`, context `backend/` (or repo root with that
+   Dockerfile path, per the host's form). Railway: new service → deploy
+   from GitHub repo → set the root directory to `backend/`.
+3. **Set these environment variables on the backend container/service**
+   (all values are examples — use the real ones from step 1 and your
+   `APP_KEY`, generated locally with `php artisan key:generate --show`):
+
+   ```env
+   APP_NAME=INJAZ
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_KEY=base64:PASTE_YOUR_GENERATED_KEY_HERE
+   APP_URL=https://<your-api-domain>
+   DB_CONNECTION=mysql
+   DB_HOST=<mysql-host>            # SnapDeploy: the MySQL container's internal host
+   DB_PORT=3306
+   DB_DATABASE=injaz
+   DB_USERNAME=<mysql-user>
+   DB_PASSWORD=<strong-generated-mysql-password>
+   FRONTEND_URL=https://<your-frontend-domain>   # set after step B, then redeploy
+   SANCTUM_STATEFUL_DOMAINS=<your-frontend-domain-without-https://>
+   ```
+
+   > **⚠️ CORS gotcha (the Vera lesson):** the API only accepts requests
+   > from origins listed in `FRONTEND_URL` (`config/cors.php`). If the
+   > frontend domain is not in the backend env vars (and the backend
+   > redeployed after adding it), the app shows "Failed to fetch"
+   > and no data loads — even though the API itself is healthy. Always set
+   > `FRONTEND_URL` + `SANCTUM_STATEFUL_DOMAINS` to the real Vercel domain
+   > and redeploy/restart the backend after the frontend goes live.
+4. **Check it:** open `https://<your-api-domain>/api/health` — it must
+   return `{"status":"ok"}`. If it returns 500, check the container logs:
+   the entrypoint fails fast with a clear message when `APP_KEY` is missing
+   or MySQL never becomes ready.
+5. **MySQL note:** all migrations are MySQL-compatible, but the MySQL
+   switch was only exercised on SQLite locally — no local MySQL server was
+   available here. Watch the first deploy's migration logs.
+
+### B. Frontend — Vercel
+
+1. Vercel → Add New → Project → import `MrAdnane/injaz`.
+2. **Root Directory: `frontend`** (the repo root is not the app — the
+   React app lives in `frontend/`).
+3. Framework Preset: Vite. Build Command: `npm run build`.
+   Output Directory: `dist`. (`frontend/vercel.json` already sets these
+   plus the SPA rewrites, so the form should match it.)
+4. **Environment variable:**
+
+   ```env
+   VITE_API_URL=https://<your-api-domain>/api
+   ```
+
+   Use the real API domain from step A (with `/api` at the end).
+   This is baked in at build time — changing it needs a redeploy.
+5. Deploy. Open the Vercel URL — the app must load and show the login page.
+   **SPA rewrite gotcha (also from Vera):** without `frontend/vercel.json`,
+   refreshing or opening `/products`-style deep links (`/focus`, `/stats`,
+   …) returns Vercel's 404. The rewrites send every path to `/index.html`,
+   so React Router handles it.
+6. **Now go back to step A.3:** set `FRONTEND_URL` and
+   `SANCTUM_STATEFUL_DOMAINS` to this Vercel domain and redeploy/restart
+   the backend. Then register a fresh account on the live site and complete
+   one short Focus session — points and the first fruits must appear.
+
+### Env-var checklist (copy this when deploying)
+
+| Service | Variable | Example / note |
+|---|---|---|
+| Backend | `APP_ENV` | `production` |
+| Backend | `APP_DEBUG` | `false` |
+| Backend | `APP_KEY` | `base64:...` — generate, never reuse the local dev key |
+| Backend | `APP_URL` | `https://<api-domain>` |
+| Backend | `DB_CONNECTION` | `mysql` |
+| Backend | `DB_HOST` / `DB_PORT` | MySQL host / `3306` |
+| Backend | `DB_DATABASE` / `DB_USERNAME` / `DB_PASSWORD` | From the MySQL service; strong generated password |
+| Backend | `FRONTEND_URL` | `https://<vercel-domain>` — set after frontend deploy |
+| Backend | `SANCTUM_STATEFUL_DOMAINS` | `<vercel-domain>` (no `https://`) |
+| Frontend | `VITE_API_URL` | `https://<api-domain>/api` |
+
+### Switch to MySQL locally (not for deploy — deploy uses the Docker env vars above)
 
 In `backend/.env`:
 
@@ -102,19 +200,6 @@ DB_PASSWORD=your-secure-password
 ```
 
 Then `php artisan migrate`. All migrations are MySQL-compatible.
-**Note:** the MySQL switch was written but only SQLite was exercised locally —
-no local MySQL server was available here.
-
-For production also set in `backend/.env`:
-
-```env
-APP_ENV=production
-APP_DEBUG=false
-FRONTEND_URL=https://your-frontend-domain
-SANCTUM_STATEFUL_DOMAINS=your-frontend-domain
-```
-
-And in `frontend/.env`: `VITE_API_URL=https://your-api-domain/api`.
 
 ---
 

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="INJAZ logo">
+  <rect width="512" height="512" rx="112" fill="#0A1424"/>
+  <circle cx="256" cy="256" r="168" fill="none" stroke="#17344A" stroke-width="26"/>
+  <circle cx="256" cy="256" r="168" fill="none" stroke="#14B8A6" stroke-width="26"
+          stroke-linecap="round" stroke-dasharray="800 256" transform="rotate(-52 256 256)"/>
+  <path d="M402 92l7 22 22 7-22 7-7 22-7-22-22-7 22-7z" fill="#FACC15"/>
+  <ellipse cx="192" cy="204" rx="27" ry="54" fill="#0D9488" transform="rotate(-38 192 204)"/>
+  <ellipse cx="320" cy="204" rx="27" ry="54" fill="#0D9488" transform="rotate(38 320 204)"/>
+  <path d="M256 124c34 38 34 82 0 112-34-30-34-74 0-112z" fill="#34D399"/>
+  <path d="M256 150v72" stroke="#0A1424" stroke-width="7" stroke-linecap="round" opacity=".35"/>
+  <circle cx="206" cy="258" r="19" fill="#FB7185"/>
+  <circle cx="256" cy="246" r="17" fill="#FB923C"/>
+  <circle cx="306" cy="258" r="19" fill="#A3E635"/>
+  <rect x="132" y="282" width="248" height="22" rx="11" fill="#14B8A6"/>
+  <path d="M148 304h216c-8 48-48 82-108 82s-100-34-108-82z" fill="#F8FAFC"/>
+  <rect x="204" y="402" width="104" height="14" rx="7" fill="#14B8A6"/>
+</svg>

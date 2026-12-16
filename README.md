@@ -1,3 +1,5 @@
+<p align="center"><img src="public/logo.svg" alt="INJAZ logo" width="140"></p>
+
 # INJAZ (إنجاز)
 
 INJAZ is a focus timer I built for myself. You pick a vegetable, count
@@ -7,6 +9,8 @@ timer finishes. Small sessions, visible progress, no account.
 It runs entirely on your device. There is no backend and no sign-up —
 your sessions, activities and settings stay in your browser, and you can
 export or import them as a JSON file whenever you want.
+
+**Live demo:** https://injaz-focus.vercel.app
 
 ## What it does
 

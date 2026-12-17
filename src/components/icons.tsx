@@ -188,15 +188,27 @@ export function NavIcon({ name, size = 22 }: { name: NavIconName; size?: number 
   )
 }
 
-// Small original logo mark: a bowl with a leaf, used in the drawer and About.
+// INJAZ logo: teal timer ring around a salad bowl, gold achievement star.
+// Same mark as public/logo.svg (favicon, README, PWA icon).
 export function LogoMark({ size = 40 }: { size?: number }): JSX.Element {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M38 12c4-5 11-6 14-5-1 6-5 10-11 11" fill="#22c55e" />
-      <circle cx="24" cy="24" r="7" fill="#ef4444" />
-      <circle cx="40" cy="24" r="7" fill="#facc15" />
-      <path d="M8 30h48l-5 16c-1.4 4.4-4.6 7-9.4 7H22.4c-4.8 0-8-2.6-9.4-7L8 30Z" fill="#2dd4bf" />
-      <path d="M8 30h48" stroke="#99f6e4" strokeWidth="3" strokeLinecap="round" />
+    <svg width={size} height={size} viewBox="0 0 512 512" aria-hidden="true">
+      <rect width="512" height="512" rx="112" fill="#0A1424" />
+      <circle cx="256" cy="256" r="168" fill="none" stroke="#17344A" strokeWidth="26" />
+      <circle
+        cx="256" cy="256" r="168" fill="none" stroke="#14B8A6" strokeWidth="26"
+        strokeLinecap="round" strokeDasharray="800 256" transform="rotate(-52 256 256)"
+      />
+      <path d="M402 92l7 22 22 7-22 7-7 22-7-22-22-7 22-7z" fill="#FACC15" />
+      <ellipse cx="192" cy="204" rx="27" ry="54" fill="#0D9488" transform="rotate(-38 192 204)" />
+      <ellipse cx="320" cy="204" rx="27" ry="54" fill="#0D9488" transform="rotate(38 320 204)" />
+      <path d="M256 124c34 38 34 82 0 112-34-30-34-74 0-112z" fill="#34D399" />
+      <circle cx="206" cy="258" r="19" fill="#FB7185" />
+      <circle cx="256" cy="246" r="17" fill="#FB923C" />
+      <circle cx="306" cy="258" r="19" fill="#A3E635" />
+      <rect x="132" y="282" width="248" height="22" rx="11" fill="#14B8A6" />
+      <path d="M148 304h216c-8 48-48 82-108 82s-100-34-108-82z" fill="#F8FAFC" />
+      <rect x="204" y="402" width="104" height="14" rx="7" fill="#14B8A6" />
     </svg>
   )
 }
